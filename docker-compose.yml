@@ -1,0 +1,24 @@
+services:
+  bot:
+    build:
+      context: .
+      args:
+        # Remove or leave empty to build WITHOUT OCR (smaller image, no Tesseract).
+        # Set to "ocr" to compile with OCR support.
+        BUILD_FEATURES: "ocr"
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      RUST_LOG: "expense_document_uploader=info"
+      # Path inside the container where the SQLite database file is stored.
+      DB_PATH: "/app/data/bot.db"
+      # Tesseract language data location on Debian bookworm with tesseract-ocr installed.
+      # Only used when BUILD_FEATURES includes "ocr".
+      TESSDATA_PREFIX: "/usr/share/tesseract-ocr/5/tessdata"
+    volumes:
+      # Named volume so the SQLite database survives container rebuilds and restarts.
+      - bot_data:/app/data
+
+volumes:
+  bot_data:
