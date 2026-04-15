@@ -142,6 +142,13 @@ fn escape_html(s: &str) -> String {
 }
 
 /// Format an ISO 8601 timestamp into a short human-readable date.
+/// Prepend a `YYYY-MM-DD_HH-MM-SS_` timestamp to a filename.
+/// Colons are replaced with dashes so the name is safe on all filesystems.
+fn with_timestamp(name: &str) -> String {
+    let ts = Local::now().format("%Y-%m-%d_%H-%M-%S");
+    format!("{ts}_{name}")
+}
+
 fn fmt_date(iso: &str) -> String {
     // "2026-04-15T20:01:52.005520Z" → "2026-04-15"
     iso.get(..10).unwrap_or(iso).to_string()
@@ -179,10 +186,12 @@ async fn handle_document(
         None => return Ok(()),
     };
 
-    let file_name = document
-        .file_name
-        .clone()
-        .unwrap_or_else(|| format!("{}.bin", document.file.id));
+    let file_name = with_timestamp(
+        &document
+            .file_name
+            .clone()
+            .unwrap_or_else(|| format!("{}.bin", document.file.id)),
+    );
     let mime_type = document.mime_type.as_ref().map(|m| m.essence_str().to_string());
     let file_size = document.file.size as i64;
     let from = sender_name(&msg);
@@ -304,7 +313,7 @@ async fn handle_photo(
         None => return Ok(()),
     };
 
-    let file_name = format!("photo_{}.jpg", photo.file.id);
+    let file_name = with_timestamp(&format!("photo_{}.jpg", photo.file.id));
     let from = sender_name(&msg);
     let user_id = msg.from.as_ref().map(|u| u.id.0 as i64).unwrap_or(0);
 
