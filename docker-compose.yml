@@ -19,6 +19,11 @@ services:
     volumes:
       # Named volume so the SQLite database survives container rebuilds and restarts.
       - bot_data:/app/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "10"
 
 volumes:
   bot_data:
